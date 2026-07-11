@@ -296,7 +296,7 @@ class Board:
                 pawn_captures.append((legal_row, column-1,None))
                 pawn_captures.append((legal_row, column+1,None))
             
-            if row == 6: ## IF ON STARTING SQUARE, ALLOW TWO
+            if row == 6 and self.state[row - 1][column] == 0: ## IF ON STARTING SQUARE, ALLOW TWO
                 legal_row_2 = row - 2
                 pawn_moves.append((legal_row_2,column,None))
 
@@ -336,7 +336,7 @@ class Board:
                 pawn_captures.append((legal_row, column-1,None))
                 pawn_captures.append((legal_row, column+1,None))
             
-            if row == 1:
+            if row == 1 and self.state[row + 1][column] == 0:
                 legal_row_2 = row + 2
                 pawn_moves.append((legal_row_2,column,None))
 
