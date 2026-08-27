@@ -81,8 +81,6 @@ class Search:
                     if best_eval < beta:
                         beta = best_eval
 
-            print('move:', m, 'eval:', eval)
-
             if beta <= alpha:
                 break
         
