@@ -1,7 +1,10 @@
+import os
 import pygame
 from board import Board
 from evaluate import Evaluate
 from search import Search
+
+PIECE_IMAGE_DIR = os.path.dirname(os.path.abspath(__file__)) ## IMAGES SIT NEXT TO THIS FILE, NOT IN THE WORKING DIRECTORY
 
 class Game:
     def __init__(self):
@@ -40,19 +43,23 @@ class Game:
         self.stalemate = False
 
         self.piece_images = {
-            1: pygame.transform.smoothscale(pygame.image.load('w_pawn_png_1024px.png'), (self.piece_size, self.piece_size)),
-            2: pygame.transform.smoothscale(pygame.image.load('w_knight_png_1024px.png'), (self.piece_size, self.piece_size)),
-            3: pygame.transform.smoothscale(pygame.image.load('w_bishop_png_1024px.png'), (self.piece_size, self.piece_size)),
-            4: pygame.transform.smoothscale(pygame.image.load('w_rook_png_1024px.png'), (self.piece_size, self.piece_size)),
-            5: pygame.transform.smoothscale(pygame.image.load('w_queen_png_1024px.png'), (self.piece_size, self.piece_size)),
-            6: pygame.transform.smoothscale(pygame.image.load('w_king_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -1: pygame.transform.smoothscale(pygame.image.load('b_pawn_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -2: pygame.transform.smoothscale(pygame.image.load('b_knight_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -3: pygame.transform.smoothscale(pygame.image.load('b_bishop_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -4: pygame.transform.smoothscale(pygame.image.load('b_rook_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -5: pygame.transform.smoothscale(pygame.image.load('b_queen_png_1024px.png'), (self.piece_size, self.piece_size)),
-            -6: pygame.transform.smoothscale(pygame.image.load('b_king_png_1024px.png'), (self.piece_size, self.piece_size)),
+            1: self.load_piece_image('w_pawn_png_1024px.png'),
+            2: self.load_piece_image('w_knight_png_1024px.png'),
+            3: self.load_piece_image('w_bishop_png_1024px.png'),
+            4: self.load_piece_image('w_rook_png_1024px.png'),
+            5: self.load_piece_image('w_queen_png_1024px.png'),
+            6: self.load_piece_image('w_king_png_1024px.png'),
+            -1: self.load_piece_image('b_pawn_png_1024px.png'),
+            -2: self.load_piece_image('b_knight_png_1024px.png'),
+            -3: self.load_piece_image('b_bishop_png_1024px.png'),
+            -4: self.load_piece_image('b_rook_png_1024px.png'),
+            -5: self.load_piece_image('b_queen_png_1024px.png'),
+            -6: self.load_piece_image('b_king_png_1024px.png'),
         }
+
+    def load_piece_image(self, file_name):
+        image = pygame.image.load(os.path.join(PIECE_IMAGE_DIR, file_name))
+        return pygame.transform.smoothscale(image, (self.piece_size, self.piece_size))
 
     def check_click(self):
         for event in pygame.event.get():
