@@ -73,6 +73,7 @@ class Game:
                                         self.current_row = None
                                         self.current_col = None
                                         self.active_team *= -1
+                                        self.board.record_position(self.active_team)
                                         match self.board.check_for_win(self.active_team):
                                             case 1:
                                                 self.white_win = True
@@ -124,6 +125,7 @@ class Game:
                                         self.current_col = None
 
                                         self.active_team *= -1
+                                        self.board.record_position(self.active_team)
                                         match self.board.check_for_win(self.active_team):
                                             case 1:
                                                 self.white_win = True
@@ -179,6 +181,7 @@ class Game:
                 if best_move is not None:
                     self.board.move_piece(best_move[0], best_move[1], best_move[2], best_move[3], best_move[4])
                     self.active_team = 1
+                    self.board.record_position(self.active_team)
 
                     match self.board.check_for_win(self.active_team):
                         case 1:
@@ -245,7 +248,7 @@ class Game:
         elif self.black_win:
             result_text = "Black Wins"
         elif self.stalemate:
-            result_text = "Stalemate"
+            result_text = "Draw"
 
         if result_text is not None:
             pygame.draw.rect(

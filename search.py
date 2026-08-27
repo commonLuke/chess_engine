@@ -16,6 +16,7 @@ class Search:
         new_board.black_rook_a_moved = board.black_rook_a_moved
         new_board.black_rook_h_moved = board.black_rook_h_moved
         new_board.en_passant_target = board.en_passant_target
+        new_board.position_history = board.position_history[:]
         return new_board
 
     def move_order_score(self, board, move):

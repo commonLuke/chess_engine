@@ -36,6 +36,8 @@ class Board:
 
         self.en_passant_target = None ## SQUARE A PAWN MAY BE CAPTURED ON THIS MOVE, OR None
 
+        self.position_history = [self.position_key(1)] ## ONE ENTRY PER POSITION ACTUALLY PLAYED
+
     def move_piece(self,row,column,new_row,new_column,promotion_piece=None):
         piece = self.state[row][column]
         team = 1 if self.state[row][column] > 0 else -1
@@ -563,6 +565,55 @@ class Board:
             x += 1
         return all_legal_moves
     
+    def position_key(self, team): ## EVERYTHING THAT HAS TO MATCH FOR TWO POSITIONS TO COUNT AS THE SAME
+        return (tuple(tuple(r) for r in self.state),
+                team,
+                self.white_king_moved,
+                self.black_king_moved,
+                self.white_rook_a_moved,
+                self.white_rook_h_moved,
+                self.black_rook_a_moved,
+                self.black_rook_h_moved,
+                self.en_passant_target)
+
+    def record_position(self, team): ## CALL ONCE PER REAL MOVE, WITH THE SIDE THAT IS NOW TO MOVE
+        self.position_history.append(self.position_key(team))
+
+    def threefold_repetition(self):
+        if len(self.position_history) == 0:
+            return False
+        return self.position_history.count(self.position_history[-1]) >= 3
+
+    def insufficient_material(self): ## NEITHER SIDE COULD FORCE MATE EVEN IF IT TRIED
+        white_bishop_squares = []
+        black_bishop_squares = []
+        minor_pieces = 0
+
+        for row in range(len(self.state)):
+            for col in range(len(self.state[row])):
+                piece = self.state[row][col]
+
+                if piece == 0 or piece == 6 or piece == -6:
+                    continue
+
+                if abs(piece) == 1 or abs(piece) == 4 or abs(piece) == 5: ## A PAWN, ROOK OR QUEEN CAN STILL MATE
+                    return False
+
+                minor_pieces += 1
+
+                if piece == 3:
+                    white_bishop_squares.append((row + col) % 2)
+                elif piece == -3:
+                    black_bishop_squares.append((row + col) % 2)
+
+        if minor_pieces <= 1: ## KING v KING, KING+BISHOP v KING, KING+KNIGHT v KING
+            return True
+
+        if minor_pieces == 2 and len(white_bishop_squares) == 1 and len(black_bishop_squares) == 1:
+            return white_bishop_squares[0] == black_bishop_squares[0] ## BISHOPS STUCK ON ONE COLOUR
+
+        return False
+
     def check_for_win(self, team):
         all_legal_moves = self.get_all_legal_moves(team)
         if len(all_legal_moves) == 0:
@@ -578,4 +629,10 @@ class Board:
                         return 1 ## BLACK CHECKMATE
                     else:
                         return 0
+
+        if self.threefold_repetition(): ## DRAW
+            return 0
+
+        if self.insufficient_material(): ## DRAW
+            return 0
                         
