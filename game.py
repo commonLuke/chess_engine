@@ -212,7 +212,7 @@ class Game:
                     pygame.draw.rect(self.screen, "#D95A88", (x, y, self.square_size, self.square_size), 4)
 
                 piece = self.board.state[row][col]
-                if piece != 0 and piece != 7 and piece != -7:
+                if piece != 0:
                     self.screen.blit(self.piece_images[piece], (x + self.square_size * 0.1, y + self.square_size * 0.1))
 
         if self.promotion_possible:

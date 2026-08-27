@@ -33,11 +33,15 @@ class Board:
         self.white_rook_h_moved = False
         self.black_rook_a_moved = False
         self.black_rook_h_moved = False
-                
+
+        self.en_passant_target = None ## SQUARE A PAWN MAY BE CAPTURED ON THIS MOVE, OR None
+
     def move_piece(self,row,column,new_row,new_column,promotion_piece=None):
         piece = self.state[row][column]
         team = 1 if self.state[row][column] > 0 else -1
-        target_piece = self.state[new_row][new_column]
+
+        en_passant_target = self.en_passant_target ## THE RIGHT TO CAPTURE EXPIRES AFTER ONE MOVE
+        self.en_passant_target = None
 
         if (piece == 6) and (row == 7 and column == 4) and (new_row == 7 and new_column == 6) and self.state[7][7] == 4: ## WHITE KINGSIDE CASTLE
             self.state[row][column] = 0
@@ -63,7 +67,7 @@ class Board:
             self.state[0][3] = -4
             self.state[0][0] = 0
 
-        elif (piece == 1) and (target_piece == -7): ## CAPTURE ON EN PASSANT SQUARE WHITE
+        elif (piece == 1) and (column != new_column) and ((new_row,new_column) == en_passant_target): ## CAPTURE ON EN PASSANT SQUARE WHITE
             self.state[row][column] = 0
             if promotion_piece != None:
                 self.state[new_row][new_column] = promotion_piece
@@ -71,7 +75,7 @@ class Board:
                 self.state[new_row][new_column] = piece
             self.state[new_row + 1][new_column] = 0
 
-        elif (piece == -1) and (target_piece == 7): ## CAPTURE ON EN PASSANT SQUARE BLACK
+        elif (piece == -1) and (column != new_column) and ((new_row,new_column) == en_passant_target): ## CAPTURE ON EN PASSANT SQUARE BLACK
             self.state[row][column] = 0
             if promotion_piece != None:
                 self.state[new_row][new_column] = -promotion_piece
@@ -86,15 +90,10 @@ class Board:
             else:
                 self.state[new_row][new_column] = piece
 
-        for i in range(len(self.state)): ## CLEAR OLD EN PASSANT MARKERS
-            for j in range(len(self.state[i])):
-                if self.state[i][j] == 7 or self.state[i][j] == -7:
-                    self.state[i][j] = 0
-
-        if (piece == 1) and (new_row == row - 2): ## WHITE EN PASSANT MARKER
-            self.state[row - 1][column] = 7
-        elif (piece == -1) and (new_row == row + 2): ## BLACK EN PASSANT MARKER
-            self.state[row + 1][column] = -7
+        if (piece == 1) and (new_row == row - 2): ## WHITE EN PASSANT TARGET
+            self.en_passant_target = (row - 1, column)
+        elif (piece == -1) and (new_row == row + 2): ## BLACK EN PASSANT TARGET
+            self.en_passant_target = (row + 1, column)
 
         ## TRACK KING / ROOK MOVES FOR CASTLING
         if piece == 6:
@@ -309,7 +308,9 @@ class Board:
                 if i[0] >= 0 and i[1] >= 0 and i[0] <= 7 and i[1] <= 7:
                     if self.state[i[0]][i[1]] < 0:
                         legal_moves.append((i))
-        
+                    elif i[0] == 2 and (i[0],i[1]) == self.en_passant_target: ## ROW 2 IS THE ONLY ROW WHITE CAN TAKE EN PASSANT ON
+                        legal_moves.append((i))
+
         if piece == -1: ##BLACK PAWN LOGIC
             pawn_moves = []
             legal_row = row + 1
@@ -348,6 +349,8 @@ class Board:
             for i in pawn_captures:
                 if i[0] >= 0 and i[1] >= 0 and i[0] <= 7 and i[1] <= 7:
                     if self.state[i[0]][i[1]] > 0:
+                        legal_moves.append((i))
+                    elif i[0] == 5 and (i[0],i[1]) == self.en_passant_target: ## ROW 5 IS THE ONLY ROW BLACK CAN TAKE EN PASSANT ON
                         legal_moves.append((i))
 
         if piece == 2 or piece == -2: ## KNIGHT LOGIC
@@ -423,6 +426,7 @@ class Board:
         saved_white_rook_h_moved = self.white_rook_h_moved
         saved_black_rook_a_moved = self.black_rook_a_moved
         saved_black_rook_h_moved = self.black_rook_h_moved
+        saved_en_passant_target = self.en_passant_target
 
         for move in legal_moves[:]:
             self.state = [r[:] for r in saved_board_state]
@@ -432,6 +436,7 @@ class Board:
             self.white_rook_h_moved = saved_white_rook_h_moved
             self.black_rook_a_moved = saved_black_rook_a_moved
             self.black_rook_h_moved = saved_black_rook_h_moved
+            self.en_passant_target = saved_en_passant_target
 
             new_row = move[0]
             new_col = move[1]
@@ -457,6 +462,7 @@ class Board:
                 self.white_rook_h_moved = saved_white_rook_h_moved
                 self.black_rook_a_moved = saved_black_rook_a_moved
                 self.black_rook_h_moved = saved_black_rook_h_moved
+                self.en_passant_target = saved_en_passant_target
 
             elif piece == 6 and row == 7 and column == 4 and new_row == 7 and new_col == 2:
                 w_in_check, b_in_check, white_king_pos, black_king_pos = self.king_check_check()
@@ -477,6 +483,7 @@ class Board:
                 self.white_rook_h_moved = saved_white_rook_h_moved
                 self.black_rook_a_moved = saved_black_rook_a_moved
                 self.black_rook_h_moved = saved_black_rook_h_moved
+                self.en_passant_target = saved_en_passant_target
 
             elif piece == -6 and row == 0 and column == 4 and new_row == 0 and new_col == 6:
                 w_in_check, b_in_check, white_king_pos, black_king_pos = self.king_check_check()
@@ -497,6 +504,7 @@ class Board:
                 self.white_rook_h_moved = saved_white_rook_h_moved
                 self.black_rook_a_moved = saved_black_rook_a_moved
                 self.black_rook_h_moved = saved_black_rook_h_moved
+                self.en_passant_target = saved_en_passant_target
 
             elif piece == -6 and row == 0 and column == 4 and new_row == 0 and new_col == 2:
                 w_in_check, b_in_check, white_king_pos, black_king_pos = self.king_check_check()
@@ -517,6 +525,7 @@ class Board:
                 self.white_rook_h_moved = saved_white_rook_h_moved
                 self.black_rook_a_moved = saved_black_rook_a_moved
                 self.black_rook_h_moved = saved_black_rook_h_moved
+                self.en_passant_target = saved_en_passant_target
             
             self.move_piece(row,column,new_row,new_col,promotion_piece)
             w_in_check, b_in_check, white_king_pos, black_king_pos = self.king_check_check()
@@ -536,6 +545,7 @@ class Board:
         self.white_rook_h_moved = saved_white_rook_h_moved
         self.black_rook_a_moved = saved_black_rook_a_moved
         self.black_rook_h_moved = saved_black_rook_h_moved
+        self.en_passant_target = saved_en_passant_target
 
         return legal_moves
     

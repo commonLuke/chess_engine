@@ -15,6 +15,7 @@ class Search:
         new_board.white_rook_h_moved = board.white_rook_h_moved
         new_board.black_rook_a_moved = board.black_rook_a_moved
         new_board.black_rook_h_moved = board.black_rook_h_moved
+        new_board.en_passant_target = board.en_passant_target
         return new_board
 
     def move_order_score(self, board, move):
@@ -27,7 +28,7 @@ class Search:
             score += 100
 
         ## CAPTURES FIRST
-        if target_piece != 0 and target_piece != 7 and target_piece != -7:
+        if target_piece != 0:
             score += abs(target_piece) * 10
 
         return score
