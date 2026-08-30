@@ -90,9 +90,12 @@ class Board:
             else:
                 self.state[new_row][new_column] = piece
 
-        if (piece == 1) and (new_row == row - 2): ## WHITE EN PASSANT TARGET
+        ## THE SQUARE JUMPED OVER MUST BE EMPTY. A BLOCKED DOUBLE STEP IS NOT A REAL
+        ## DOUBLE STEP, AND RECORDING IT WOULD OFFER AN EN PASSANT CAPTURE ONTO A
+        ## SQUARE THAT STILL HAS A PIECE STANDING ON IT
+        if (piece == 1) and (new_row == row - 2) and self.state[row - 1][column] == 0: ## WHITE EN PASSANT TARGET
             self.en_passant_target = (row - 1, column)
-        elif (piece == -1) and (new_row == row + 2): ## BLACK EN PASSANT TARGET
+        elif (piece == -1) and (new_row == row + 2) and self.state[row + 1][column] == 0: ## BLACK EN PASSANT TARGET
             self.en_passant_target = (row + 1, column)
 
         ## TRACK KING / ROOK MOVES FOR CASTLING
